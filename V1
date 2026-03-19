@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>沖繩漫旅 Okinawa 2026</title>
+    
+    <!-- 圓潤日系字體 -->
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'muji-beige': '#FDFBF7',
+                        'sage-green': '#8A9A5B',
+                        'warm-amber': '#D4A373',
+                        'soft-gray': '#797D7F'
+                    },
+                    borderRadius: { '4xl': '2rem' }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            background-color: #FDFBF7;
+            color: #4A4A4A;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom) + 5rem); }
+        .glass { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .calc-btn { aspect-ratio: 1; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem; transition: background 0.2s; }
+        .calc-btn:active { background-color: #E5E7EB; }
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; }
+    </style>
+</head>
+<body class="safe-bottom">
+
+    <!-- Header -->
+    <header class="px-6 pt-10 pb-4">
+        <h1 class="text-2xl font-bold text-sage-green">沖繩漫旅 <span class="text-warm-amber">2026</span></h1>
+        <p class="text-[10px] text-soft-gray tracking-widest mt-1 opacity-70">RELAXING OKINAWA TRIP</p>
+    </header>
+
+    <main class="px-4">
+        
+        <!-- PLAN 分頁 -->
+        <section id="plan" class="tab-content active">
+            <!-- 橫向日期選擇 -->
+            <div class="flex gap-3 overflow-x-auto pb-4 no-scrollbar">
+                <button onclick="switchDay(1)" id="d1-btn" class="day-btn min-w-[80px] py-4 bg-white rounded-3xl shadow-sm text-center border-2 border-transparent">
+                    <span class="text-[10px] block opacity-50">04/10</span><span class="font-bold">D1</span>
+                </button>
+                <button onclick="switchDay(2)" id="d2-btn" class="day-btn min-w-[80px] py-4 bg-white rounded-3xl shadow-sm text-center border-2 border-transparent">
+                    <span class="text-[10px] block opacity-50">04/11</span><span class="font-bold">D2</span>
+                </button>
+                <button onclick="switchDay(3)" id="d3-btn" class="day-btn min-w-[80px] py-4 bg-white rounded-3xl shadow-sm text-center border-2 border-transparent">
+                    <span class="text-[10px] block opacity-50">04/12</span><span class="font-bold">D3</span>
+                </button>
+                <button onclick="switchDay(4)" id="d4-btn" class="day-btn min-w-[80px] py-4 bg-white rounded-3xl shadow-sm text-center border-2 border-transparent">
+                    <span class="text-[10px] block opacity-50">04/13</span><span class="font-bold">D4</span>
+                </button>
+            </div>
+            <!-- 行程列表 -->
+            <div id="itinerary-list" class="space-y-4"></div>
+        </section>
+
+        <!-- WALLET 分頁 -->
+        <section id="wallet" class="tab-content">
+            <!-- 頂部匯率窗格 -->
+            <div class="bg-sage-green rounded-4xl p-6 text-white shadow-lg mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-xs font-bold opacity-80">即時匯率換算 (0.21)</span>
+                    <i class="fa-solid fa-coins"></i>
+                </div>
+                <div class="grid grid-cols-2 gap-4 items-center">
+                    <div>
+                        <p class="text-[10px] opacity-70 mb-1">JPY 日幣</p>
+                        <input type="number" id="input-jpy" class="bg-transparent text-2xl font-bold w-full outline-none" placeholder="0" oninput="convert('jpy')">
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] opacity-70 mb-1">TWD 台幣</p>
+                        <input type="number" id="input-twd" class="bg-transparent text-2xl font-bold w-full outline-none text-right" placeholder="0" oninput="convert('twd')">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 計算機記帳區 -->
+            <div class="bg-white rounded-4xl p-6 shadow-sm mb-6 border border-gray-100">
+                <input type="text" id="exp-name" placeholder="點擊輸入品項名稱..." class="w-full text-center mb-2 outline-none font-bold text-sage-green">
+                <div id="calc-display" class="text-right text-3xl font-bold py-4 border-b border-dashed mb-4 h-14">0</div>
+                <div class="grid grid-cols-4 gap-3">
+                    <button onclick="press('7')" class="calc-btn bg-gray-50 text-gray-600">7</button>
+                    <button onclick="press('8')" class="calc-btn bg-gray-50 text-gray-600">8</button>
+                    <button onclick="press('9')" class="calc-btn bg-gray-50 text-gray-600">9</button>
+                    <button onclick="press('/')" class="calc-btn bg-warm-amber/10 text-warm-amber">÷</button>
+                    <button onclick="press('4')" class="calc-btn bg-gray-50 text-gray-600">4</button>
+                    <button onclick="press('5')" class="calc-btn bg-gray-50 text-gray-600">5</button>
+                    <button onclick="press('6')" class="calc-btn bg-gray-50 text-gray-600">6</button>
+                    <button onclick="press('*')" class="calc-btn bg-warm-amber/10 text-warm-amber">×</button>
+                    <button onclick="press('1')" class="calc-btn bg-gray-50 text-gray-600">1</button>
+                    <button onclick="press('2')" class="calc-btn bg-gray-50 text-gray-600">2</button>
+                    <button onclick="press('3')" class="calc-btn bg-gray-50 text-gray-600">3</button>
+                    <button onclick="press('-')" class="calc-btn bg-warm-amber/10 text-warm-amber">-</button>
+                    <button onclick="press('0')" class="calc-btn bg-gray-50 text-gray-600">0</button>
+                    <button onclick="press('.')" class="calc-btn bg-gray-50 text-gray-600">.</button>
+                    <button onclick="press('C')" class="calc-btn bg-red-50 text-red-400">C</button>
+                    <button onclick="press('+')" class="calc-btn bg-warm-amber/10 text-warm-amber">+</button>
+                </div>
+                <button onclick="saveExpense()" class="w-full mt-6 py-4 bg-sage-green text-white rounded-full font-bold shadow-md shadow-sage-green/30">確認加入記帳本</button>
+            </div>
+
+            <!-- 歷史列表 -->
+            <div id="expense-history" class="space-y-3"></div>
+            <div class="mt-6 p-4 flex justify-between items-center font-bold text-lg">
+                <span>總計支出</span>
+                <span id="total-amount" class="text-warm-amber">¥ 0</span>
+            </div>
+        </section>
+
+        <!-- INFO 分頁 -->
+        <section id="info" class="tab-content">
+            <div class="bg-white rounded-3xl p-6 shadow-sm mb-6">
+                <h3 class="font-bold mb-4 flex items-center gap-2"><i class="fa-solid fa-cloud-sun text-sage-green"></i> 沖繩天氣建議</h3>
+                <div class="grid grid-cols-4 gap-2 text-center" id="weather-list"></div>
+            </div>
+            <div id="hotel-info" class="space-y-4"></div>
+        </section>
+
+    </main>
+
+    <!-- 底部導航 -->
+    <nav class="fixed bottom-6 left-6 right-6 h-16 glass rounded-full flex justify-around items-center px-4 shadow-xl z-50 border border-white/50">
+        <button onclick="showTab('plan')" id="nav-plan" class="flex flex-col items-center gap-1 text-sage-green font-bold">
+            <i class="fa-solid fa-map-location-dot"></i><span class="text-[10px]">行程</span>
+        </button>
+        <button onclick="showTab('wallet')" id="nav-wallet" class="flex flex-col items-center gap-1 text-soft-gray">
+            <i class="fa-solid fa-wallet"></i><span class="text-[10px]">記帳</span>
+        </button>
+        <button onclick="showTab('info')" id="nav-info" class="flex flex-col items-center gap-1 text-soft-gray">
+            <i class="fa-solid fa-circle-info"></i><span class="text-[10px]">資訊</span>
+        </button>
+    </nav>
+
+    <!-- 備註 Modal -->
+    <div id="note-modal" class="fixed inset-0 glass z-[100] hidden items-center justify-center p-6">
+        <div class="bg-white w-full max-w-sm rounded-4xl p-8 shadow-2xl">
+            <h3 class="text-xl font-bold mb-1 text-sage-green" id="modal-title">地點備註</h3>
+            <p class="text-xs text-soft-gray mb-4">這份筆記會保存在您的瀏覽器中</p>
+            <textarea id="modal-text" class="w-full h-40 bg-muji-beige rounded-2xl p-4 outline-none border border-gray-100" placeholder="在此輸入筆記內容..."></textarea>
+            <div class="flex gap-4 mt-6">
+                <button onclick="closeModal()" class="flex-1 py-3 font-bold text-soft-gray">取消</button>
+                <button onclick="saveNote()" class="flex-1 py-3 bg-sage-green text-white rounded-2xl font-bold shadow-lg shadow-sage-green/20">儲存筆記</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const RATE = 0.21;
+        const tripData = {
+            1: [
+                { time: "10:45", name: "OTS臨空豐崎營業所", mapcode: "232 543 440*14", img: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=200", tip: "取車建議：備妥日文譯本，檢查車身刮痕。" },
+                { time: "11:38", name: "泊港漁市場", mapcode: "33 181 095*11", img: "https://images.unsplash.com/photo-1534604973900-c41ab4c287ba?w=200", tip: "必吃建議：奶油烤扇貝、現切生魚片盒。" },
+                { time: "13:22", name: "港川外人住宅", mapcode: "33 341 002*14", img: "https://images.unsplash.com/photo-1516211697506-8360bd7734b7?w=200", tip: "必吃建議：oHacorté 水果塔、可麗露。" }
+            ],
+            2: [
+                { time: "10:46", name: "古宇利海洋塔", mapcode: "485 692 114*00", img: "https://images.unsplash.com/photo-1570140994706-562a1599359e?w=200", tip: "門票建議：成人1000円。建議搭無人電車。" },
+                { time: "11:30", name: "古宇利蝦蝦飯", mapcode: "485 692 138*14", img: "https://images.unsplash.com/photo-1559742811-822873691df0?w=200", tip: "必吃建議：經典蒜香奶油蝦飯(加辣)。" },
+                { time: "14:17", name: "美麗海水族館", mapcode: "553 075 797*77", img: "https://images.unsplash.com/photo-1509728572351-0738808647a1?w=200", tip: "門票建議：便利商店買預售票較便宜。" }
+            ],
+            3: [
+                { time: "09:40", name: "萬座毛", mapcode: "206 312 039*44", img: "https://images.unsplash.com/photo-1589311749553-6204097e8841?w=200", tip: "門票建議：100円。建議停留40分鐘拍照。" },
+                { time: "13:59", name: "PARCO CITY", mapcode: "33 339 001*00", img: "https://images.unsplash.com/photo-1567401893414-76b7b1e5a7a5?w=200", tip: "必買建議：Akachan、Uniqlo 沖繩限定。" }
+            ],
+            4: [
+                { time: "10:09", name: "那霸國際通", mapcode: "33 157 382*55", img: "https://images.unsplash.com/photo-1528164344705-47542687990d?w=200", tip: "必買建議：御菓子御殿紅芋塔、石垣鹽。" }
+            ]
+        };
+
+        const hotels = [
+            { name: "Base in Onnason", addr: "日本〒904-0401 Okinawa, Kunigami District, Onna, Nakama, 2288番736", tip: "車位較窄，進出請小心。" },
+            { name: "名護度假區 Lieta", addr: "〒905-0005 沖縄県名護市為又1220-25-5", tip: "附近有大型超市，買消夜方便。" }
+        ];
+
+        let currentDay = 1;
+        let currentTargetId = "";
+        let calcValue = "";
+
+        // 分頁切換
+        function showTab(id) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.replace('text-sage-green', 'text-soft-gray'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('font-bold'));
+            document.getElementById(id).classList.add('active');
+            document.getElementById('nav-'+id).classList.replace('text-soft-gray', 'text-sage-green');
+            document.getElementById('nav-'+id).classList.add('font-bold');
+            if(id === 'plan') switchDay(currentDay);
+        }
+
+        // 行程切換
+        function switchDay(day) {
+            currentDay = day;
+            document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('bg-sage-green', 'text-white', 'border-sage-green'));
+            document.getElementById(`d${day}-btn`).classList.add('bg-sage-green', 'text-white');
+            
+            const list = document.getElementById('itinerary-list');
+            list.innerHTML = tripData[day].map((loc, i) => {
+                const note = localStorage.getItem(`note-${day}-${i}`) || "";
+                return `
+                <div class="bg-white rounded-4xl overflow-hidden shadow-sm flex border border-gray-50 active:scale-[0.98] transition-transform" onclick="openNote(${day}, ${i}, '${loc.name}')">
+                    <div class="flex-1 p-5">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-[10px] font-bold text-sage-green">${loc.time}</span>
+                            <span class="text-[9px] px-2 py-0.5 bg-muji-beige rounded-full text-warm-amber font-medium">Mapcode: ${loc.mapcode}</span>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">${loc.name}</h3>
+                        <div class="bg-sage-green/5 p-3 rounded-2xl mb-2">
+                            <p class="text-[10px] leading-relaxed text-sage-green font-medium">建議：${loc.tip}</p>
+                        </div>
+                        ${note ? `<div class="text-[10px] bg-warm-amber/5 p-2 rounded-xl text-warm-amber border border-warm-amber/10">備註：${note}</div>` : ''}
+                    </div>
+                    <div class="w-24 overflow-hidden">
+                        <img src="${loc.img}" class="h-full w-full object-cover">
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // 換算器邏輯
+        function convert(source) {
+            const jpy = document.getElementById('input-jpy');
+            const twd = document.getElementById('input-twd');
+            if(source === 'jpy') twd.value = Math.round(jpy.value * RATE);
+            else jpy.value = Math.round(twd.value / RATE);
+        }
+
+        // 計算機邏輯
+        function press(key) {
+            const display = document.getElementById('calc-display');
+            if(key === 'C') calcValue = "";
+            else calcValue += key;
+            display.innerText = calcValue || "0";
+        }
+
+        function saveExpense() {
+            const name = document.getElementById('exp-name').value || "未命名消費";
+            const val = document.getElementById('calc-display').innerText;
+            if(!val || val === '0') return;
+            try {
+                const result = eval(val);
+                const history = JSON.parse(localStorage.getItem('expenses') || '[]');
+                history.unshift({ name, jpy: Math.round(result), id: Date.now() });
+                localStorage.setItem('expenses', JSON.stringify(history));
+                renderExpenses();
+                press('C');
+                document.getElementById('exp-name').value = "";
+            } catch(e) { alert('算式錯誤'); }
+        }
+
+        function renderExpenses() {
+            const history = JSON.parse(localStorage.getItem('expenses') || '[]');
+            const list = document.getElementById('expense-history');
+            let total = 0;
+            list.innerHTML = history.map(h => {
+                total += h.jpy;
+                return `<div class="bg-white p-4 rounded-3xl flex justify-between items-center shadow-sm text-sm">
+                    <span class="font-bold">${h.name}</span>
+                    <span class="text-sage-green font-bold">¥ ${h.jpy.toLocaleString()}</span>
+                </div>`;
+            }).join('');
+            document.getElementById('total-amount').innerText = `¥ ${total.toLocaleString()}`;
+        }
+
+        // 備註 Modal
+        function openNote(day, i, name) {
+            currentTargetId = `note-${day}-${i}`;
+            document.getElementById('modal-title').innerText = name;
+            document.getElementById('modal-text').value = localStorage.getItem(currentTargetId) || "";
+            document.getElementById('note-modal').style.display = 'flex';
+        }
+
+        function closeModal() { document.getElementById('note-modal').style.display = 'none'; }
+        
+        function saveNote() {
+            const val = document.getElementById('modal-text').value;
+            localStorage.setItem(currentTargetId, val);
+            closeModal();
+            switchDay(currentDay);
+        }
+
+        // 初始化
+        window.onload = () => {
+            switchDay(1);
+            renderExpenses();
+            // 模擬天氣
+            const wDays = ['4/10','4/11','4/12','4/13'];
+            document.getElementById('weather-list').innerHTML = wDays.map(d => `<div><p class="text-[10px] opacity-50">${d}</p><i class="fa-solid fa-sun text-warm-amber my-1"></i><p class="text-xs font-bold">24°C</p></div>`).join('');
+            // 飯店資訊
+            document.getElementById('hotel-info').innerHTML = hotels.map(h => `<div class="bg-white p-6 rounded-3xl shadow-sm"><h4 class="font-bold text-sage-green mb-1">${h.name}</h4><p class="text-[10px] text-soft-gray mb-2">${h.addr}</p><div class="text-[10px] bg-sage-green/5 p-2 rounded-xl text-sage-green">飯店提示：${h.tip}</div><textarea oninput="localStorage.setItem('${h.name}', this.value)" class="w-full mt-3 p-3 bg-muji-beige rounded-xl text-xs outline-none" placeholder="在此貼上訂房代碼或備註...">${localStorage.getItem(h.name)||''}</textarea></div>`).join('');
+        };
+    </script>
+</body>
+</html>
